@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Codes & Ciphers — A Brief History</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Codes &amp; Ciphers</h1>
+    <p class="tagline">A brief history of secret writing — and a widget to try it yourself.</p>
+    <nav>
+      <a href="#history">History</a>
+      <a href="#widget">Cipher Widget</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="history">
+    <h2>A Short History of Cryptography</h2>
+    <p class="lede">For as long as people have written, they have wanted to keep some of what they wrote secret. The story of cryptography is a tug-of-war between the codemakers and the codebreakers.</p>
+
+    <div class="timeline">
+      <article class="event">
+        <h3>c. 1900 BCE — Egyptian Hieroglyphs</h3>
+        <p>Some of the earliest known intentional obfuscation of writing appears in the tomb of Khnumhotep II, where scribes substituted unusual hieroglyphs to lend dignity to the inscription. Not quite secrecy, but the beginning of substitution.</p>
+      </article>
+
+      <article class="event">
+        <h3>c. 500 BCE — The Spartan Scytale</h3>
+        <p>The Spartans wrapped a thin strip of parchment around a rod of a specific diameter, then wrote their message along its length. Unwrapped, the letters looked scrambled; only a rod of the correct thickness could reveal the message. A transposition cipher in physical form.</p>
+      </article>
+
+      <article class="event">
+        <h3>c. 50 BCE — The Caesar Cipher</h3>
+        <p>Julius Caesar shifted each letter of his military dispatches three places down the alphabet. Simple, fast, and — for its era — effective. Any alphabetic shift is now called a Caesar cipher.</p>
+      </article>
+
+      <article class="event">
+        <h3>9th century — Al-Kindi and Frequency Analysis</h3>
+        <p>The Arab polymath Al-Kindi wrote <em>A Manuscript on Deciphering Cryptographic Messages</em>, describing frequency analysis: the insight that certain letters appear more often than others, and that this structure leaks through simple substitution. Cryptanalysis is born.</p>
+      </article>
+
+      <article class="event">
+        <h3>1553 — The Vigenère Cipher</h3>
+        <p>Giovan Battista Bellaso (later misattributed to Blaise de Vigenère) devised a polyalphabetic cipher using a repeating keyword. For three centuries it was called <em>le chiffre indéchiffrable</em> — the unbreakable cipher — until Charles Babbage and Friedrich Kasiski cracked it in the 1800s.</p>
+      </article>
+
+      <article class="event">
+        <h3>1917 — The One-Time Pad</h3>
+        <p>Gilbert Vernam and Joseph Mauborgne developed a cipher using a truly random key as long as the message. When used correctly — once, never reused — it is mathematically unbreakable. It remains the only cipher with proven perfect secrecy.</p>
+      </article>
+
+      <article class="event">
+        <h3>1939–1945 — Enigma and Bletchley Park</h3>
+        <p>Nazi Germany's rotor-based Enigma machine produced ciphertexts of staggering complexity. At Bletchley Park, Alan Turing, Gordon Welchman, and thousands of others — aided by Polish mathematicians who had done the foundational work — built the Bombe and broke Enigma daily, shortening the Second World War by an estimated two years.</p>
+      </article>
+
+      <article class="event">
+        <h3>1976 — Public-Key Cryptography</h3>
+        <p>Whitfield Diffie and Martin Hellman published <em>New Directions in Cryptography</em>, proposing that two strangers could agree on a secret key over an open channel. A year later, Rivest, Shamir, and Adleman introduced RSA. The entire modern internet — HTTPS, messaging apps, signatures — rests on this idea.</p>
+      </article>
+
+      <article class="event">
+        <h3>2001 — AES Becomes the Standard</h3>
+        <p>After an open international competition, the Rijndael cipher by Joan Daemen and Vincent Rijmen was adopted as the Advanced Encryption Standard. It protects classified government data and nearly every secure connection you make.</p>
+      </article>
+
+      <article class="event">
+        <h3>Today — Post-Quantum Cryptography</h3>
+        <p>Large quantum computers would break RSA and elliptic-curve cryptography. NIST has begun standardizing new algorithms — lattice-based, hash-based, code-based — designed to resist them. The arms race continues.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="widget">
+    <h2>Try It Yourself</h2>
+    <p class="lede">Type a message, pick a cipher, and watch it scramble. Most of the ciphers below are classical — fun, educational, and <strong>not</strong> secure for real secrets.</p>
+
+    <div class="widget">
+      <div class="controls">
+        <label>
+          Cipher
+          <select id="cipher">
+            <option value="caesar">Caesar (shift)</option>
+            <option value="rot13">ROT13</option>
+            <option value="atbash">Atbash</option>
+            <option value="vigenere">Vigenère</option>
+            <option value="railfence">Rail Fence</option>
+            <option value="morse">Morse Code</option>
+            <option value="base64">Base64</option>
+            <option value="binary">Binary (8-bit)</option>
+            <option value="reverse">Reverse</option>
+          </select>
+        </label>
+
+        <label>
+          Mode
+          <select id="mode">
+            <option value="encrypt">Encrypt</option>
+            <option value="decrypt">Decrypt</option>
+          </select>
+        </label>
+
+        <label id="shift-wrap">
+          Shift
+          <input type="number" id="shift" value="3" min="-25" max="25" />
+        </label>
+
+        <label id="key-wrap" class="hidden">
+          Keyword
+          <input type="text" id="key" value="LEMON" />
+        </label>
+
+        <label id="rails-wrap" class="hidden">
+          Rails
+          <input type="number" id="rails" value="3" min="2" max="10" />
+        </label>
+      </div>
+
+      <div class="io">
+        <div class="io-col">
+          <label for="input">Input</label>
+          <textarea id="input" rows="6" placeholder="Type your message here...">Attack at dawn</textarea>
+        </div>
+        <div class="io-col">
+          <label for="output">Output</label>
+          <textarea id="output" rows="6" readonly></textarea>
+          <button id="copy">Copy Output</button>
+        </div>
+      </div>
+
+      <p class="note" id="note"></p>
+    </div>
+  </section>
+
+  <section id="glossary">
+    <h2>Glossary</h2>
+    <dl>
+      <dt>Plaintext</dt><dd>The original, readable message.</dd>
+      <dt>Ciphertext</dt><dd>The scrambled output of a cipher.</dd>
+      <dt>Key</dt><dd>The secret input that controls how a cipher scrambles.</dd>
+      <dt>Substitution cipher</dt><dd>Each letter is replaced by another (Caesar, Atbash, Vigenère).</dd>
+      <dt>Transposition cipher</dt><dd>The letters are rearranged, not replaced (Scytale, Rail Fence).</dd>
+      <dt>Symmetric cryptography</dt><dd>The same key encrypts and decrypts (AES).</dd>
+      <dt>Asymmetric cryptography</dt><dd>A public key encrypts; a private key decrypts (RSA, ECC).</dd>
+      <dt>Cryptanalysis</dt><dd>The art of breaking ciphers without the key.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>Built as a static site for GitHub Pages. The classical ciphers here are for learning — use AES or modern libraries for real encryption.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
