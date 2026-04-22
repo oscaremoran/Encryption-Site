@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Codes & Ciphers</title>
+<title>History — Codes & Ciphers</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,9 +12,9 @@
     <h1>Codes &amp; Ciphers</h1>
     <p class="tagline">A history of secret codes and ciphers. Read the history, then try encrypting your own messages!</p>
     <nav>
-      <a href="#history">History</a>
-      <a href="#widget">Cipher Widget</a>
-      <a href="#glossary">Glossary</a>
+      <a href="index.html" class="active">History</a>
+      <a href="widget.html">Cipher Widget</a>
+      <a href="glossary.html">Glossary</a>
     </nav>
   </div>
 </header>
@@ -76,81 +76,10 @@
       </article>
     </div>
   </section>
-
-  <section id="widget">
-    <h2>Try It Yourself</h2>
-    <p class="lede">Type a message, pick a cipher, and see it in action! </p>
-
-    <div class="widget">
-      <div class="controls">
-        <label>
-          Cipher
-          <select id="cipher">
-            <option value="caesar">Caesar Cipher</option>
-            <option value="vigenere">Vigenère</option>
-            <option value="railfence">Rail Fence</option>
-          </select>
-        </label>
-
-        <label>
-          Mode
-          <select id="mode">
-            <option value="encrypt">Encrypt</option>
-            <option value="decrypt">Decrypt</option>
-          </select>
-        </label>
-
-        <label id="shift-wrap">
-          Shift
-          <input type="number" id="shift" value="3" min="-25" max="25" />
-        </label>
-
-        <label id="key-wrap" class="hidden">
-          Keyword
-          <input type="text" id="key" value="LEMON" />
-        </label>
-
-        <label id="rails-wrap" class="hidden">
-          Rails
-          <input type="number" id="rails" value="3" min="2" max="10" />
-        </label>
-      </div>
-
-      <div class="io">
-        <div class="io-col">
-          <label for="input">Input</label>
-          <textarea id="input" rows="6" placeholder="Type your message here...">Attack at dawn</textarea>
-        </div>
-        <div class="io-col">
-          <label for="output">Output</label>
-          <textarea id="output" rows="6" readonly></textarea>
-          <button id="copy">Copy Output</button>
-        </div>
-      </div>
-
-      <p class="note" id="note"></p>
-    </div>
-  </section>
-
-  <section id="glossary">
-    <h2>Glossary</h2>
-    <dl>
-      <dt>Plaintext</dt><dd>The original, readable message.</dd>
-      <dt>Ciphertext</dt><dd>The scrambled output of a cipher.</dd>
-      <dt>Key</dt><dd>The secret input that controls how a cipher scrambles.</dd>
-      <dt>Substitution cipher</dt><dd>Each letter is replaced by another (Caesar, Atbash, Vigenère).</dd>
-      <dt>Transposition cipher</dt><dd>The letters are rearranged, not replaced (Scytale, Rail Fence).</dd>
-      <dt>Symmetric cryptography</dt><dd>The same key encrypts and decrypts (AES).</dd>
-      <dt>Asymmetric cryptography</dt><dd>A public key encrypts; a private key decrypts (RSA, ECC).</dd>
-      <dt>Cryptanalysis</dt><dd>The art of breaking ciphers without the key.</dd>
-    </dl>
-  </section>
 </main>
 
 <footer>
   <p>Built as a static site for GitHub Pages. The classical ciphers here are for learning — use AES or modern libraries for real encryption.</p>
 </footer>
-
-<script src="script.js"></script>
 </body>
 </html>
