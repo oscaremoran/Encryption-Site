@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Codes & Ciphers — A Brief History</title>
+<title>Codes & Ciphers</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 <header class="hero">
   <div class="hero-inner">
     <h1>Codes &amp; Ciphers</h1>
-    <p class="tagline">A brief history of secret writing — and a widget to try it yourself.</p>
+    <p class="tagline">A history of secret codes and ciphers. Read the history, then try encrypting your own messages!</p>
     <nav>
       <a href="#history">History</a>
       <a href="#widget">Cipher Widget</a>
@@ -21,80 +21,74 @@
 
 <main>
   <section id="history">
-    <h2>A Short History of Cryptography</h2>
-    <p class="lede">For as long as people have written, they have wanted to keep some of what they wrote secret. The story of cryptography is a tug-of-war between the codemakers and the codebreakers.</p>
+    <h2>History of Cryptography</h2>
+    <p class="lede">As soon as people learned to write, or close to that, they started trying to keep their messages secret. As soon as they started, the others started to try to decrypt it. This is a short history of the different ciphers used throughout history.</p>
 
     <div class="timeline">
       <article class="event">
         <h3>c. 1900 BCE — Egyptian Hieroglyphs</h3>
-        <p>Some of the earliest known intentional obfuscation of writing appears in the tomb of Khnumhotep II, where scribes substituted unusual hieroglyphs to lend dignity to the inscription. Not quite secrecy, but the beginning of substitution.</p>
+        <p>Some of the earliest known intentional secret writing appears in the tomb of Khnumhotep II, where scribes substituted unusual hieroglyphs on the inscription. It didn't mean anything (so far as we know), but it's one of the first known changed writing formed.</p>
       </article>
 
       <article class="event">
-        <h3>c. 500 BCE — The Spartan Scytale</h3>
-        <p>The Spartans wrapped a thin strip of parchment around a rod of a specific diameter, then wrote their message along its length. Unwrapped, the letters looked scrambled; only a rod of the correct thickness could reveal the message. A transposition cipher in physical form.</p>
+        <h3>c. 500 BCE — The Scytale</h3>
+        <p>The Spartans and Greeks wrapped a thin strip of parchment around a rod of a specific diameter, then wrote their message along its length. Unwrapped, the letters looked scrambled; only a rod of the correct thickness could reveal the message. Try this one at home! You can use a toilet paper roll or a pencil. Instructions in the Try it at Home page. </p>
       </article>
 
       <article class="event">
         <h3>c. 50 BCE — The Caesar Cipher</h3>
-        <p>Julius Caesar shifted each letter of his military dispatches three places down the alphabet. Simple, fast, and — for its era — effective. Any alphabetic shift is now called a Caesar cipher.</p>
+        <p>Julius Caesar shifted each letter of his military dispatches three places down the alphabet. Simple, fast, and relatively effective. Nobody could crack it as it had never been used before! One of the first real ciphers. Any alphabetic shift is now called a Caesar cipher.</p>
       </article>
 
       <article class="event">
         <h3>9th century — Al-Kindi and Frequency Analysis</h3>
-        <p>The Arab polymath Al-Kindi wrote <em>A Manuscript on Deciphering Cryptographic Messages</em>, describing frequency analysis: the insight that certain letters appear more often than others, and that this structure leaks through simple substitution. Cryptanalysis is born.</p>
+        <p>The Arab polymath Al-Kindi wrote <em>A Manuscript on Deciphering Cryptographic Messages</em>, describing frequency analysis: the insight that certain letters appear more often than others, and that this structure leaks through simple substitution. This made it possible to crack almost any Caesar cipher! Try this yourself in the Frequency Decryption game!</p>
       </article>
 
       <article class="event">
         <h3>1553 — The Vigenère Cipher</h3>
-        <p>Giovan Battista Bellaso (later misattributed to Blaise de Vigenère) devised a polyalphabetic cipher using a repeating keyword. For three centuries it was called <em>le chiffre indéchiffrable</em> — the unbreakable cipher — until Charles Babbage and Friedrich Kasiski cracked it in the 1800s.</p>
+        <p>Giovan Battista Bellaso (later misattributed to Blaise de Vigenère) devised a polyalphabetic cipher using a repeating keyword. For three centuries it was called <em>le chiffre indéchiffrable</em>, meaning "the unbreakable cipher", until Charles Babbage and Friedrich Kasiski cracked it in the 1800s by using frequency analysis. This cipher is very difficult to crack. Why? Look at the bottom of this page!</p>
       </article>
 
       <article class="event">
         <h3>1917 — The One-Time Pad</h3>
-        <p>Gilbert Vernam and Joseph Mauborgne developed a cipher using a truly random key as long as the message. When used correctly — once, never reused — it is mathematically unbreakable. It remains the only cipher with proven perfect secrecy.</p>
+        <p>Gilbert Vernam and Joseph Mauborgne developed a cipher using a truly random key as long as the message. When used correctly, it is mathematically unbreakable. It remains the only cipher with proven perfect secrecy. Its only drawback is that you must distribute huge numbers of keys as you need one for every message. It's really good with small numbers of short messages, but if you just wanted to send a message as long as this sentence, it could be very impractible.</p>
       </article>
 
       <article class="event">
-        <h3>1939–1945 — Enigma and Bletchley Park</h3>
-        <p>Nazi Germany's rotor-based Enigma machine produced ciphertexts of staggering complexity. At Bletchley Park, Alan Turing, Gordon Welchman, and thousands of others — aided by Polish mathematicians who had done the foundational work — built the Bombe and broke Enigma daily, shortening the Second World War by an estimated two years.</p>
+        <h3>1939–1945 — The Enigma and Bletchley Park</h3>
+        <p>Nazi Germany's rotor-based Enigma machine produced ciphertexts of huge complexity. At Bletchley Park, Alan Turing, Gordon Welchman, and thousands of others built the Bombe, a huge machine that could break Enigma, shortening the Second World War by an estimated two years. Learn more about this in the Enigma Encryption and Decryption game.</p>
       </article>
 
       <article class="event">
         <h3>1976 — Public-Key Cryptography</h3>
-        <p>Whitfield Diffie and Martin Hellman published <em>New Directions in Cryptography</em>, proposing that two strangers could agree on a secret key over an open channel. A year later, Rivest, Shamir, and Adleman introduced RSA. The entire modern internet — HTTPS, messaging apps, signatures — rests on this idea.</p>
+        <p>Whitfield Diffie and Martin Hellman published <em>New Directions in Cryptography</em>, proposing that two strangers could agree on a secret key over an open channel. A year later, Rivest, Shamir, and Adleman introduced RSA. The entire modern internet — HTTPS, messaging apps, signatures — rests on this idea. Learn more about RSA at the bottom of the page.</p>
       </article>
 
       <article class="event">
         <h3>2001 — AES Becomes the Standard</h3>
-        <p>After an open international competition, the Rijndael cipher by Joan Daemen and Vincent Rijmen was adopted as the Advanced Encryption Standard. It protects classified government data and nearly every secure connection you make.</p>
+        <p>After an open international competition, the Rijndael cipher by Joan Daemen and Vincent Rijmen was adopted as the Advanced Encryption Standard. It protects classified government data and nearly every secure connection you make, even stronger and faster than RSA.</p>
       </article>
 
       <article class="event">
         <h3>Today — Post-Quantum Cryptography</h3>
-        <p>Large quantum computers would break RSA and elliptic-curve cryptography. NIST has begun standardizing new algorithms — lattice-based, hash-based, code-based — designed to resist them. The arms race continues.</p>
+        <p>Large quantum computers would break RSA and elliptic-curve cryptography. Certain groups have begun standardizing new algorithms designed to resist them. The cycle of tougher ciphers and better codebreakers continues!</p>
       </article>
     </div>
   </section>
 
   <section id="widget">
     <h2>Try It Yourself</h2>
-    <p class="lede">Type a message, pick a cipher, and watch it scramble. Most of the ciphers below are classical — fun, educational, and <strong>not</strong> secure for real secrets.</p>
+    <p class="lede">Type a message, pick a cipher, and see it in action! </p>
 
     <div class="widget">
       <div class="controls">
         <label>
           Cipher
           <select id="cipher">
-            <option value="caesar">Caesar (shift)</option>
-            <option value="rot13">ROT13</option>
-            <option value="atbash">Atbash</option>
+            <option value="caesar">Caesar Cipher</option>
             <option value="vigenere">Vigenère</option>
             <option value="railfence">Rail Fence</option>
-            <option value="morse">Morse Code</option>
-            <option value="base64">Base64</option>
-            <option value="binary">Binary (8-bit)</option>
-            <option value="reverse">Reverse</option>
           </select>
         </label>
 
