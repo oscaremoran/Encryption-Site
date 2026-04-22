@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frequency Analysis — Codes & Ciphers</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Frequency Analysis</h1>
+    <p class="tagline">Crack your first cipher! If you're having trouble, click on a Hint at the bottom.</p>
+    <nav>
+      <a href="index.html">History</a>
+      <a href="widget.html">Cipher Widget</a>
+      <a href="frequency.html" class="active">Frequency Game</a>
+      <a href="enigma.html">Enigma</a>
+      <a href="glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="intro">
+    <h2>How the Game Works</h2>
+    <p class="lede">Try to decrypt the cipher with Frequency Analysis! Try different Caesar Shifts or Transposition ciphers by matching the dots with the bars.</p>
+
+  </section>
+
+  <section id="game">
+    <div class="widget">
+      <div class="controls">
+        <label>
+          Cipher
+          <select id="cipher-type">
+            <option value="caesar">Caesar</option>
+            <option value="substitution">Substitution (keyword)</option>
+          </select>
+        </label>
+        <label id="vig-key-wrap" class="hidden">
+          Keyword
+          <input type="text" id="vig-key" value="LEMON" />
+        </label>
+        <label>
+          Difficulty
+          <select id="difficulty">
+            <option value="easy">Easy (keep spacing &amp; punctuation)</option>
+            <option value="hard">Hard (all caps, no punctuation)</option>
+          </select>
+        </label>
+        <label>
+          Puzzle
+          <select id="puzzle">
+            <!-- filled by JS -->
+          </select>
+        </label>
+        <button id="new-game">New Puzzle</button>
+        <button id="shift-left">◀ Shift</button>
+        <button id="shift-right">Shift ▶</button>
+        <button id="reveal">Show Solution</button>
+        <button id="clear">Reset</button>
+      </div>
+
+      <div class="freq-game">
+        <div class="ciphertext-panel">
+          <h3>Ciphertext</h3>
+          <pre id="ciphertext" class="ciphertext"></pre>
+          <h3>Your decoding</h3>
+          <pre id="decoded" class="ciphertext decoded"></pre>
+        </div>
+
+        <div class="chart-panel">
+          <h3>Letter frequencies</h3>
+          <p class="note">Dots show English letter frequencies (fixed). Bars are the ciphertext letters and move together as a locked set — <strong>drag any bar left or right</strong> (or use the shift buttons) to rotate the whole alphabet until the tall bars line up with the tall dots.</p>
+          <div id="freq-chart" class="freq-chart"></div>
+        </div>
+      </div>
+
+      <p class="note" id="status"></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Built as a static site for GitHub Pages.</p>
+</footer>
+
+<script src="frequency.js"></script>
+</body>
+</html>

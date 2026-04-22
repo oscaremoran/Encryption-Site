@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enigma Simulator — Codes & Ciphers</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Enigma Simulator</h1>
+    <p class="tagline"><!-- TEXT: tagline (e.g. "Type a message and watch the rotors step.") --></p>
+    <nav>
+      <a href="index.html">History</a>
+      <a href="widget.html">Cipher Widget</a>
+      <a href="frequency.html">Frequency Game</a>
+      <a href="enigma.html" class="active">Enigma</a>
+      <a href="glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="intro">
+    <h2>How Enigma Works</h2>
+    <p class="lede"><!-- TEXT: short explanation — rotors substitute letters, step after each keypress, reflector bounces the signal back, plugboard swaps pairs before and after. --></p>
+    <!-- TEXT: optional longer paragraph about Enigma's history / Bletchley Park. -->
+  </section>
+
+  <section id="machine">
+    <div class="widget">
+      <div class="enigma-row">
+        <h3>Rotors &amp; reflector</h3>
+        <div class="enigma-rotors">
+          <div class="rotor-col">
+            <label>Left rotor</label>
+            <select class="rotor-pick" data-slot="0">
+              <option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option>
+            </select>
+            <label>Ring</label>
+            <select class="ring-pick" data-slot="0"></select>
+            <label>Position</label>
+            <div class="rotor-window"><span class="rotor-display" data-slot="0">A</span></div>
+            <div class="rotor-buttons">
+              <button class="rotor-up" data-slot="0">▲</button>
+              <button class="rotor-down" data-slot="0">▼</button>
+            </div>
+          </div>
+          <div class="rotor-col">
+            <label>Middle rotor</label>
+            <select class="rotor-pick" data-slot="1">
+              <option>I</option><option selected>II</option><option>III</option><option>IV</option><option>V</option>
+            </select>
+            <label>Ring</label>
+            <select class="ring-pick" data-slot="1"></select>
+            <label>Position</label>
+            <div class="rotor-window"><span class="rotor-display" data-slot="1">A</span></div>
+            <div class="rotor-buttons">
+              <button class="rotor-up" data-slot="1">▲</button>
+              <button class="rotor-down" data-slot="1">▼</button>
+            </div>
+          </div>
+          <div class="rotor-col">
+            <label>Right rotor</label>
+            <select class="rotor-pick" data-slot="2">
+              <option>I</option><option>II</option><option selected>III</option><option>IV</option><option>V</option>
+            </select>
+            <label>Ring</label>
+            <select class="ring-pick" data-slot="2"></select>
+            <label>Position</label>
+            <div class="rotor-window"><span class="rotor-display" data-slot="2">A</span></div>
+            <div class="rotor-buttons">
+              <button class="rotor-up" data-slot="2">▲</button>
+              <button class="rotor-down" data-slot="2">▼</button>
+            </div>
+          </div>
+          <div class="rotor-col">
+            <label>Reflector</label>
+            <select id="reflector">
+              <option value="B" selected>B</option>
+              <option value="C">C</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="enigma-row">
+        <h3>Plugboard</h3>
+        <p class="note">Enter letter pairs separated by spaces (e.g. <code>AB CD EF</code>). Each letter may appear at most once.</p>
+        <input type="text" id="plugboard" placeholder="AB CD EF" />
+        <p class="note" id="plugboard-status"></p>
+      </div>
+
+      <div class="enigma-row">
+        <h3>Message</h3>
+        <div class="io">
+          <div class="io-col">
+            <label for="enigma-input">Input</label>
+            <textarea id="enigma-input" rows="5" placeholder="Type a message..."></textarea>
+          </div>
+          <div class="io-col">
+            <label for="enigma-output">Output</label>
+            <textarea id="enigma-output" rows="5" readonly></textarea>
+            <button id="enigma-copy">Copy Output</button>
+          </div>
+        </div>
+        <div class="enigma-buttons">
+          <button id="enigma-reset">Reset rotors to starting position</button>
+          <button id="enigma-random">Randomize settings</button>
+        </div>
+        <p class="note" id="enigma-status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Built as a static site for GitHub Pages.</p>
+</footer>
+
+<script src="enigma.js"></script>
+</body>
+</html>

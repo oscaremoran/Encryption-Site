@@ -169,6 +169,226 @@ footer {
   font-size: 0.9rem;
 }
 
+/* Frequency game */
+.freq-game {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+.ciphertext-panel h3,
+.chart-panel h3,
+.mapping-panel h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.ciphertext {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  line-height: 1.6;
+}
+.ciphertext.decoded { color: var(--accent-2); }
+
+.freq-chart {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  gap: 3px;
+  height: 220px;
+  align-items: end;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.4rem 0.3rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.freq-chart.grabbing { cursor: grabbing; }
+.freq-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  border-radius: 4px;
+  transition: background 0.1s ease;
+}
+.freq-slot.drop-target {
+  background: rgba(122, 180, 255, 0.15);
+  outline: 1px dashed var(--accent);
+}
+.freq-bar-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.freq-bar {
+  width: 85%;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  border-radius: 3px 3px 0 0;
+  min-height: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+  box-shadow: 0 -1px 0 rgba(255,255,255,0.1) inset;
+}
+.freq-chart.mode-caesar .freq-bar { pointer-events: none; }
+.freq-chart.mode-substitution { cursor: default; }
+.freq-chart.mode-substitution .freq-bar { cursor: grab; }
+.freq-chart.mode-substitution .freq-bar:hover { filter: brightness(1.15); transform: translateY(-1px); transition: transform 0.1s ease, filter 0.1s ease; }
+.freq-chart.mode-substitution .freq-bar.dragging { opacity: 0.4; cursor: grabbing; }
+.freq-chart.mode-substitution .freq-bar.correct {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+  animation: bar-pop 0.35s ease;
+}
+.freq-chart.mode-substitution .freq-bar.correct .bar-label { color: #0a2e16; }
+@keyframes bar-pop {
+  0%   { transform: scaleY(0.9); filter: brightness(1.4); }
+  50%  { transform: scaleY(1.15); filter: brightness(1.6); }
+  100% { transform: scaleY(1); filter: brightness(1); }
+}
+.freq-slot.drop-target {
+  background: rgba(122, 180, 255, 0.15);
+  outline: 1px dashed var(--accent);
+}
+
+/* Vigenère keyword input: greyed until focused. */
+#vig-key {
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+#vig-key:focus,
+#vig-key:hover {
+  opacity: 1;
+}
+.bar-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #0f1220;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+}
+.freq-dot {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 1px solid #0f1220;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.freq-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .freq-game { grid-template-columns: 1fr; }
+}
+
+/* Enigma */
+.enigma-row { margin-bottom: 1.5rem; }
+.enigma-row h3 {
+  font-size: 0.95rem;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0 0 0.75rem;
+}
+.enigma-rotors {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.rotor-col {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.rotor-col label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.rotor-col select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.9rem;
+}
+.rotor-window {
+  background: #0b0e1c;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.2rem;
+}
+.rotor-display {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.rotor-buttons {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+.rotor-buttons button {
+  flex: 1;
+  padding: 0.3rem;
+  font-size: 0.9rem;
+}
+
+#plugboard {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.enigma-buttons {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .enigma-rotors { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 640px) {
   .io { grid-template-columns: 1fr; }
   #glossary dl { grid-template-columns: 1fr; gap: 0.1rem 0; }
