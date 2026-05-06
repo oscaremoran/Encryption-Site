@@ -10,7 +10,7 @@
 <header class="hero">
   <div class="hero-inner">
     <h1>Frequency Analysis</h1>
-    <p class="tagline">Crack your first cipher! If you're having trouble, click on a Hint at the bottom.</p>
+    <p class="tagline">Crack your first cipher! Use English letter frequencies as a hint.</p>
     <nav>
       <a href="index.html">History</a>
       <a href="widget.html">Cipher Widget</a>
@@ -24,8 +24,7 @@
 <main>
   <section id="intro">
     <h2>How the Game Works</h2>
-    <p class="lede">Try to decrypt the cipher with Frequency Analysis! Try different Caesar Shifts or Transposition ciphers by matching the dots with the bars.</p>
-
+    <p class="lede">For <strong>Caesar</strong>, fill in the box under each cipher letter with the plaintext letter you think it stands for. For <strong>Vigenère</strong>, guess the keyword.</p>
   </section>
 
   <section id="game">
@@ -35,12 +34,8 @@
           Cipher
           <select id="cipher-type">
             <option value="caesar">Caesar</option>
-            <option value="substitution">Substitution (keyword)</option>
+            <option value="vigenere">Vigenère</option>
           </select>
-        </label>
-        <label id="vig-key-wrap" class="hidden">
-          Keyword
-          <input type="text" id="vig-key" value="LEMON" />
         </label>
         <label>
           Difficulty
@@ -51,13 +46,9 @@
         </label>
         <label>
           Puzzle
-          <select id="puzzle">
-            <!-- filled by JS -->
-          </select>
+          <select id="puzzle"></select>
         </label>
         <button id="new-game">New Puzzle</button>
-        <button id="shift-left">◀ Shift</button>
-        <button id="shift-right">Shift ▶</button>
         <button id="reveal">Show Solution</button>
         <button id="clear">Reset</button>
       </div>
@@ -71,9 +62,37 @@
         </div>
 
         <div class="chart-panel">
-          <h3>Letter frequencies</h3>
-          <p class="note">Dots show English letter frequencies (fixed). Bars are the ciphertext letters and move together as a locked set — <strong>drag any bar left or right</strong> (or use the shift buttons) to rotate the whole alphabet until the tall bars line up with the tall dots.</p>
-          <div id="freq-chart" class="freq-chart"></div>
+          <div id="caesar-pane">
+            <h3>Your guesses</h3>
+            <p class="note">Each column is a cipher letter. Type the plaintext letter you think it stands for.</p>
+            <div id="guess-grid" class="guess-grid"></div>
+            <h3>English letter frequencies (hint)</h3>
+            <div id="freq-hint" class="freq-hint"></div>
+          </div>
+
+          <div id="vigenere-pane" class="hidden">
+            <h3>Guess the keyword</h3>
+            <ol class="how-to">
+              <li><strong>Click "Try"</strong> under each empty box. The tool guesses the key letter for that position by assuming the most common letter is "E" in English.</li>
+              <li><strong>Look at "Your decoding"</strong> below — letters at that keyword position should now look like English. If they're gibberish, click <strong>Try again</strong> to cycle to the next-best guess.</li>
+              <li><strong>Read partial words</strong> in the decoded text and fill remaining boxes by hand. (e.g. "T·E QU·CK" → fill in H, I.)</li>
+            </ol>
+            <div id="keyword-grid" class="keyword-grid"></div>
+            <label class="keyword-guess">
+              Keyword
+              <input type="text" id="keyword-guess" autocomplete="off" spellcheck="false" placeholder="type keyword" />
+            </label>
+            <p class="note" id="keyword-hint"></p>
+            <details class="vig-details">
+              <summary>Vigenère square (advanced reference)</summary>
+              <p class="note">Each row shows the alphabet shifted by a key letter. Rows for letters you've already filled in are highlighted.</p>
+              <div id="vig-square" class="vig-square"></div>
+            </details>
+            <details class="vig-details">
+              <summary>English letter frequencies</summary>
+              <div id="freq-hint-vig" class="freq-hint"></div>
+            </details>
+          </div>
         </div>
       </div>
 
@@ -82,8 +101,6 @@
   </section>
 
 </main>
-
-
 
 <script src="frequency.js"></script>
 </body>

@@ -198,6 +198,42 @@ footer {
   line-height: 1.6;
 }
 .ciphertext.decoded { color: var(--accent-2); }
+.dec-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: bottom;
+  line-height: 1;
+}
+.dec-pos {
+  font-size: 0.55rem;
+  color: var(--muted);
+  height: 0.7rem;
+  font-weight: 600;
+}
+.dec-static {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0 1px;
+}
+.dec-input {
+  width: 1ch;
+  min-width: 0.95rem;
+  padding: 0 1px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  border-radius: 0;
+  outline: none;
+  caret-color: var(--accent);
+}
+.dec-input:focus {
+  border-bottom-color: var(--accent);
+  background: rgba(122, 180, 255, 0.08);
+}
 
 .freq-chart {
   display: grid;
@@ -305,6 +341,244 @@ footer {
 @media (max-width: 720px) {
   .freq-game { grid-template-columns: 1fr; }
 }
+
+/* New guess grid (Caesar) */
+.guess-grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem;
+}
+.guess-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.guess-cipher {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+.guess-freq {
+  font-size: 0.62rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.guess-input {
+  width: 100%;
+  max-width: 32px;
+  padding: 4px 0;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  outline: none;
+}
+.guess-input:focus { border-color: var(--accent); }
+.guess-input.correct {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: #16a34a;
+  color: #4ade80;
+}
+.guess-input.wrong {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #b91c1c;
+  color: #fca5a5;
+}
+
+/* Frequency hint list */
+.freq-hint {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 1rem;
+}
+.freq-row {
+  display: grid;
+  grid-template-columns: 1.2rem 1fr 2.6rem;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+}
+.freq-row-letter { font-weight: 700; color: var(--accent); }
+.freq-row-bar {
+  background: rgba(255,255,255,0.06);
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.freq-row-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.freq-row-pct { color: var(--muted); text-align: right; }
+
+/* Vigenère keyword grid */
+.keyword-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0.4rem 0 0.8rem;
+}
+.keyword-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.keyword-pos {
+  font-size: 0.62rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.keyword-input {
+  width: 36px;
+  height: 40px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  outline: none;
+}
+.keyword-input:focus { border-color: var(--accent); }
+.keyword-input.hint {
+  background: rgba(178, 139, 255, 0.2);
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+  cursor: not-allowed;
+}
+.keyword-input.correct {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: #16a34a;
+  color: #4ade80;
+}
+.keyword-input.wrong {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #b91c1c;
+  color: #fca5a5;
+}
+.cipher-letter { font-weight: 600; }
+
+/* Try button under each Vigenère keyword box */
+.kw-try {
+  margin-top: 4px;
+  padding: 3px 6px;
+  font-size: 0.65rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.1s ease, transform 0.05s ease;
+}
+.kw-try:hover { background: var(--accent); color: #0f1220; }
+.kw-try:active { transform: scale(0.95); }
+
+.how-to {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.how-to li { margin-bottom: 0.4rem; }
+.how-to strong { color: var(--text); }
+
+.vig-details {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--panel);
+}
+.vig-details > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 0.2rem 0;
+}
+.vig-details[open] > summary { margin-bottom: 0.5rem; }
+
+/* Vigenère square (tabula recta) */
+.vig-square {
+  display: grid;
+  grid-template-columns: repeat(27, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+  line-height: 1;
+  margin-bottom: 0.8rem;
+}
+.vsq-cell {
+  background: var(--panel);
+  color: var(--text);
+  padding: 3px 0;
+  text-align: center;
+}
+.vsq-head {
+  background: var(--panel-2);
+  color: var(--accent);
+  font-weight: 700;
+}
+.vsq-corner { background: var(--panel-2); }
+.vsq-row-active {
+  background: rgba(178, 139, 255, 0.18);
+  color: var(--accent-2);
+  font-weight: 700;
+}
+.vsq-keyhead.vsq-row-active {
+  background: rgba(178, 139, 255, 0.4);
+  color: #fff;
+}
+
+/* Vigenère keyword guess */
+.keyword-guess {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#keyword-guess {
+  padding: 0.6rem 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+}
+#keyword-guess:focus { border-color: var(--accent); }
 
 /* Enigma */
 .enigma-row { margin-bottom: 1.5rem; }

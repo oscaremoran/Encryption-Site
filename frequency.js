@@ -21,66 +21,79 @@
       title: "Puzzle 3",
       text: "Attack at dawn. Send reinforcements to the eastern ridge before the enemy crosses the river at first light.",
     },
+        {
+      title: "Puzzle 4",
+      text: "Decoding ciphers is pretty fun, once you get the hang of it. It can be difficult, but keep trying! It's a fun skill to have.",
+    },
   ];
+
+  const VIGENERE_KEYS = ["LEMON", "CIPHER", "SECRET", "SHADOW", "GARDEN", "WINTER"];
 
   const $ = (id) => document.getElementById(id);
   const cipherTypeEl = $("cipher-type");
-  const vigKeyWrap = $("vig-key-wrap");
-  const vigKeyEl = $("vig-key");
   const difficultyEl = $("difficulty");
   const puzzleEl = $("puzzle");
   const newBtn = $("new-game");
   const revealBtn = $("reveal");
   const clearBtn = $("clear");
-  const shiftLeftBtn = $("shift-left");
-  const shiftRightBtn = $("shift-right");
   const cipherEl = $("ciphertext");
   const decodedEl = $("decoded");
-  const chartEl = $("freq-chart");
+  const guessGridEl = $("guess-grid");
+  const freqHintEl = $("freq-hint");
+  const caesarPane = $("caesar-pane");
+  const vigenerePane = $("vigenere-pane");
+  const keywordInput = $("keyword-guess");
+  const keywordHint = $("keyword-hint");
+  const keywordGridEl = $("keyword-grid");
+  const freqHintVigEl = $("freq-hint-vig");
+  const vigSquareEl = $("vig-square");
   const statusEl = $("status");
 
-  // State
-  // Caesar mode: state.shift is the player's guessed rotation. Slot i shows cipher letter (i + shift) mod 26.
-  // Vigenère mode: state.slotOrder[i] is the cipher letter currently placed in plaintext slot ALPHABET[i] (individual swaps).
   let state = {
     cipherType: "caesar",
     plaintext: "",
     ciphertext: "",
-    cipherFreq: {},
     trueShift: 0,
-    subKey: "LEMON",
-    cipherAlphabet: ALPHABET.slice(), // true mapping: plain[i] -> cipherAlphabet[i]
-    truthCipherToPlain: {},           // inverse of cipherAlphabet
-    shift: 0,
-    slotOrder: ALPHABET.slice(),
+    trueKeyword: "LEMON",
+    guesses: {}, // cipher letter -> guessed plaintext letter
+    keywordBoxes: [], // array of length = trueKeyword.length, each "" or a letter
+    hintIndex: -1,    // index of the pre-filled hint box
+    tryIndex: [],     // per-box index into the candidate-suggestion list (cycles on click)
   };
+
+  const mod = (a, n) => ((a % n) + n) % n;
 
   const caesarEncrypt = (text, shift) =>
     text.replace(/[a-zA-Z]/g, (c) => {
       const base = c <= "Z" ? 65 : 97;
-      return String.fromCharCode(((c.charCodeAt(0) - base + shift) % 26 + 26) % 26 + base);
+      return String.fromCharCode(mod(c.charCodeAt(0) - base + shift, 26) + base);
     });
 
-  // Build a monoalphabetic substitution alphabet from a keyword.
-  // Unique letters of the keyword come first, then the remaining letters A–Z in order.
-  // Example: keyword "LEMON" -> cipher alphabet "LEMONABCDFGHIJKPQRSTUVWXYZ"
-  // plaintext letter at index i maps to cipherAlphabet[i].
-  const buildKeywordAlphabet = (key) => {
-    const k = (key || "").toUpperCase().replace(/[^A-Z]/g, "");
-    const seen = new Set();
-    const out = [];
-    for (const c of k) { if (!seen.has(c)) { seen.add(c); out.push(c); } }
-    for (const c of ALPHABET) { if (!seen.has(c)) { seen.add(c); out.push(c); } }
-    return out; // length 26
+  const vigenereEncrypt = (text, keyword) => {
+    const key = keyword.toUpperCase().replace(/[^A-Z]/g, "");
+    if (!key) return text;
+    let ki = 0;
+    return text.replace(/[a-zA-Z]/g, (c) => {
+      const base = c <= "Z" ? 65 : 97;
+      const shift = key.charCodeAt(ki % key.length) - 65;
+      ki++;
+      return String.fromCharCode(mod(c.charCodeAt(0) - base + shift, 26) + base);
+    });
   };
 
-  const substitutionEncrypt = (text, cipherAlphabet) =>
-    text.replace(/[a-zA-Z]/g, (c) => {
-      const upper = c.toUpperCase();
-      const idx = upper.charCodeAt(0) - 65;
-      const mapped = cipherAlphabet[idx];
-      return c === upper ? mapped : mapped.toLowerCase();
+  // Decrypt using a per-position key array; blank slots produce "·".
+  const vigenereDecryptPartial = (text, keyBoxes) => {
+    if (!keyBoxes.length) return text.replace(/[a-zA-Z]/g, "·");
+    let ki = 0;
+    return text.replace(/[a-zA-Z]/g, (c) => {
+      const keyChar = keyBoxes[ki % keyBoxes.length];
+      ki++;
+      if (!keyChar) return "·";
+      const base = c <= "Z" ? 65 : 97;
+      const shift = keyChar.charCodeAt(0) - 65;
+      return String.fromCharCode(mod(c.charCodeAt(0) - base - shift, 26) + base);
     });
+  };
 
   const formatForDifficulty = (text) => {
     if (difficultyEl.value === "hard") {
@@ -89,7 +102,7 @@
     return text;
   };
 
-const computeFreq = (text) => {
+  const computeFreq = (text) => {
     const counts = Object.fromEntries(ALPHABET.map((l) => [l, 0]));
     let total = 0;
     for (const c of text.toUpperCase()) {
@@ -100,157 +113,324 @@ const computeFreq = (text) => {
     return pct;
   };
 
-  // Slot cipher letter depending on mode.
-  const slotCipherLetter = (i) => {
-    if (state.cipherType === "caesar") {
-      return ALPHABET[(i + state.shift) % 26];
-    }
-    return state.slotOrder[i];
+  const posColor = (pos, keyLen) => {
+    const hue = Math.round((pos * 360) / Math.max(keyLen, 1));
+    return `hsl(${hue}, 70%, 70%)`;
   };
 
-  const renderCiphertext = () => { cipherEl.textContent = state.ciphertext; };
+  const renderCiphertext = () => {
+    if (state.cipherType !== "vigenere") {
+      cipherEl.textContent = state.ciphertext;
+      return;
+    }
+    const keyLen = state.keywordBoxes.length || 1;
+    let ki = 0;
+    let html = "";
+    for (const c of state.ciphertext) {
+      if (/[a-zA-Z]/.test(c)) {
+        const pos = ki % keyLen;
+        const color = posColor(pos, keyLen);
+        html += `<span class="cipher-letter" style="color:${color}">${escapeHtml(c)}</span>`;
+        ki++;
+      } else if (c === "\n") {
+        html += "<br/>";
+      } else {
+        html += escapeHtml(c);
+      }
+    }
+    cipherEl.innerHTML = html;
+  };
+
+  // Per-position cipher-letter frequency for Vigenère.
+  const computePerPositionFreq = () => {
+    const keyLen = state.keywordBoxes.length || 1;
+    const counts = Array.from({ length: keyLen }, () => Object.fromEntries(ALPHABET.map((l) => [l, 0])));
+    const totals = Array(keyLen).fill(0);
+    let ki = 0;
+    for (const c of state.ciphertext.toUpperCase()) {
+      if (/[A-Z]/.test(c)) {
+        const pos = ki % keyLen;
+        counts[pos][c]++;
+        totals[pos]++;
+        ki++;
+      }
+    }
+    return { counts, totals };
+  };
+
+  const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const renderDecoded = () => {
-    if (state.cipherType === "caesar") {
-      decodedEl.textContent = caesarEncrypt(state.ciphertext, -state.shift);
-    } else {
-      // Vigenère mode: apply the player's per-letter substitution guess.
-      const guesses = {};
-      state.slotOrder.forEach((cipherL, i) => { if (cipherL) guesses[cipherL] = ALPHABET[i]; });
-      const out = state.ciphertext.replace(/[a-zA-Z]/g, (c) => {
-        const upper = c.toUpperCase();
-        const g = guesses[upper];
-        if (!g) return "·";
-        return c === upper ? g : g.toLowerCase();
-      });
-      decodedEl.textContent = out;
+    const keyLen = state.cipherType === "vigenere" ? (state.keywordBoxes.length || 1) : 1;
+    let ki = 0;
+    let html = "";
+    for (const c of state.ciphertext) {
+      if (/[a-zA-Z]/.test(c)) {
+        const cipherUpper = c.toUpperCase();
+        const isLower = c !== cipherUpper;
+        let plain = "";
+        let posLabel = "";
+        let cellStyle = "";
+        let posAttr = "";
+        if (state.cipherType === "caesar") {
+          plain = state.guesses[cipherUpper] || "";
+          if (plain && isLower) plain = plain.toLowerCase();
+        } else {
+          const pos = ki % keyLen;
+          posAttr = `data-pos="${pos}"`;
+          const keyChar = state.keywordBoxes[pos];
+          if (keyChar) {
+            const shift = keyChar.charCodeAt(0) - 65;
+            const base = isLower ? 97 : 65;
+            plain = String.fromCharCode(mod(c.charCodeAt(0) - base - shift, 26) + base);
+          }
+          posLabel = `<span class="dec-pos">${pos + 1}</span>`;
+          cellStyle = `style="color:${posColor(pos, keyLen)}"`;
+        }
+        html += `<span class="dec-cell" ${cellStyle}>${posLabel}<input class="dec-input" data-i="${ki}" data-cipher="${cipherUpper}" data-lower="${isLower ? 1 : 0}" ${posAttr} value="${plain}" maxlength="1" autocomplete="off" spellcheck="false" /></span>`;
+        ki++;
+      } else if (c === "\n") {
+        html += "<br/>";
+      } else {
+        html += `<span class="dec-cell"><span class="dec-pos"></span><span class="dec-static">${escapeHtml(c)}</span></span>`;
+      }
     }
+    decodedEl.innerHTML = html;
+    attachDecodedHandlers();
   };
 
-  const renderChart = () => {
-    const cipherPct = state.cipherFreq;
-    const maxPct = Math.max(
-      ...ALPHABET.map((l) => Math.max(cipherPct[l], ENGLISH_FREQ[l])), 1
-    );
-    chartEl.innerHTML = "";
-    ALPHABET.forEach((plaintextL, i) => {
-      const cipherL = slotCipherLetter(i);
-      const barPct = cipherL ? cipherPct[cipherL] : 0;
-      const dotPct = ENGLISH_FREQ[plaintextL];
-      const barHeight = (barPct / maxPct) * 100;
-      const dotHeight = (dotPct / maxPct) * 100;
-      const barDraggable = state.cipherType === "substitution" ? "draggable=\"true\"" : "";
-      const isCorrect = state.cipherType === "substitution"
-        && cipherL
-        && state.truthCipherToPlain[cipherL] === plaintextL;
-      const correctCls = isCorrect ? " correct" : "";
+  const attachDecodedHandlers = () => {
+    decodedEl.querySelectorAll(".dec-input").forEach((inp) => {
+      inp.addEventListener("focus", (e) => e.target.select());
+      inp.addEventListener("keydown", (e) => {
+        const i = parseInt(e.target.dataset.i, 10);
+        if (e.key === "Backspace" && !e.target.value) {
+          const prev = decodedEl.querySelector(`.dec-input[data-i="${i - 1}"]`);
+          if (prev) { prev.focus(); e.preventDefault(); }
+        } else if (e.key === "ArrowLeft") {
+          const prev = decodedEl.querySelector(`.dec-input[data-i="${i - 1}"]`);
+          if (prev) { prev.focus(); e.preventDefault(); }
+        } else if (e.key === "ArrowRight") {
+          const next = decodedEl.querySelector(`.dec-input[data-i="${i + 1}"]`);
+          if (next) { next.focus(); e.preventDefault(); }
+        }
+      });
+      inp.addEventListener("input", (e) => {
+        const cipherL = e.target.dataset.cipher;
+        const i = parseInt(e.target.dataset.i, 10);
+        const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+        if (state.cipherType === "caesar") {
+          if (v) state.guesses[cipherL] = v;
+          else delete state.guesses[cipherL];
+          renderGuessGrid();
+        } else {
+          const pos = parseInt(e.target.dataset.pos, 10);
+          if (pos === state.hintIndex) {
+            // Don't let typing override the locked hint position.
+            renderDecoded();
+            return;
+          }
+          if (v) {
+            const shift = mod(cipherL.charCodeAt(0) - v.charCodeAt(0), 26);
+            state.keywordBoxes[pos] = ALPHABET[shift];
+          } else {
+            state.keywordBoxes[pos] = "";
+          }
+          syncKeywordInput();
+          renderKeywordGrid();
+          renderKeywordHint();
+          renderVigSquare();
+        }
+        renderDecoded();
+        // Auto-advance focus on a successful typed letter.
+        const target = v
+          ? decodedEl.querySelector(`.dec-input[data-i="${i + 1}"]`)
+          : decodedEl.querySelector(`.dec-input[data-i="${i}"]`);
+        if (target) target.focus();
+        updateStatus();
+      });
+    });
+  };
 
-      const slot = document.createElement("div");
-      slot.className = "freq-slot";
-      slot.dataset.slot = plaintextL;
-      slot.innerHTML = `
-        <div class="freq-bar-wrap">
-          <div class="freq-dot" style="bottom:${dotHeight}%" title="English ${plaintextL}: ${dotPct.toFixed(2)}%"></div>
-          ${cipherL ? `
-            <div class="freq-bar ${state.cipherType}${correctCls}" ${barDraggable} data-cipher="${cipherL}" style="height:${barHeight}%" title="Cipher ${cipherL}: ${barPct.toFixed(2)}%">
-              <span class="bar-label">${cipherL}</span>
-            </div>
-          ` : ""}
-        </div>
-        <div class="freq-label">${plaintextL}</div>
+  const renderGuessGrid = () => {
+    const cipherFreq = computeFreq(state.ciphertext);
+    guessGridEl.innerHTML = "";
+    ALPHABET.forEach((cipherL) => {
+      const cell = document.createElement("div");
+      cell.className = "guess-cell";
+      const guess = state.guesses[cipherL] || "";
+      const trueShift = state.trueShift;
+      const truePlain = ALPHABET[mod(cipherL.charCodeAt(0) - 65 - trueShift, 26)];
+      const isCorrect = guess && guess === truePlain;
+      const isWrong = guess && guess !== truePlain;
+      cell.innerHTML = `
+        <div class="guess-cipher">${cipherL}</div>
+        <div class="guess-freq">${cipherFreq[cipherL].toFixed(1)}%</div>
+        <input class="guess-input ${isCorrect ? "correct" : ""} ${isWrong ? "wrong" : ""}"
+               type="text" maxlength="1" data-cipher="${cipherL}" value="${guess}" />
       `;
-      chartEl.appendChild(slot);
+      guessGridEl.appendChild(cell);
     });
 
-    if (state.cipherType === "caesar") {
-      chartEl.classList.add("mode-caesar");
-      chartEl.classList.remove("mode-substitution");
-      attachGroupDrag();
+    guessGridEl.querySelectorAll(".guess-input").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const cipherL = e.target.dataset.cipher;
+        const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+        if (v) {
+          state.guesses[cipherL] = v;
+          // Auto-advance to next box
+          const next = e.target.closest(".guess-cell").nextElementSibling;
+          if (next) next.querySelector(".guess-input").focus();
+        } else {
+          delete state.guesses[cipherL];
+        }
+        renderGuessGrid();
+        renderDecoded();
+        updateStatus();
+      });
+      inp.addEventListener("focus", (e) => e.target.select());
+    });
+  };
+
+  const freqHintHTML = () => {
+    const sorted = ALPHABET.slice().sort((a, b) => ENGLISH_FREQ[b] - ENGLISH_FREQ[a]);
+    const max = ENGLISH_FREQ[sorted[0]];
+    return sorted.map((l) => {
+      const pct = ENGLISH_FREQ[l];
+      const w = (pct / max) * 100;
+      return `<div class="freq-row">
+        <span class="freq-row-letter">${l}</span>
+        <div class="freq-row-bar"><div style="width:${w}%"></div></div>
+        <span class="freq-row-pct">${pct.toFixed(2)}%</span>
+      </div>`;
+    }).join("");
+  };
+  const renderFreqHint = () => { freqHintEl.innerHTML = freqHintHTML(); };
+  const renderFreqHintVig = () => { freqHintVigEl.innerHTML = freqHintHTML(); };
+
+  const renderVigSquare = () => {
+    const activeKeys = new Set(state.keywordBoxes.filter((c) => c));
+    const cells = [];
+    // Header row: blank corner + A..Z column headers
+    cells.push(`<div class="vsq-cell vsq-corner"></div>`);
+    ALPHABET.forEach((l) => cells.push(`<div class="vsq-cell vsq-head">${l}</div>`));
+    // Each row: key letter header + shifted alphabet
+    ALPHABET.forEach((keyL, r) => {
+      const isActive = activeKeys.has(keyL);
+      const rowCls = isActive ? " vsq-row-active" : "";
+      cells.push(`<div class="vsq-cell vsq-head vsq-keyhead${rowCls}">${keyL}</div>`);
+      ALPHABET.forEach((_, c) => {
+        const letter = ALPHABET[(c + r) % 26];
+        cells.push(`<div class="vsq-cell${rowCls}">${letter}</div>`);
+      });
+    });
+    vigSquareEl.innerHTML = cells.join("");
+  };
+
+  const syncKeywordInput = () => {
+    // Show only non-hint positions in order; preserve gaps with spaces.
+    const chars = [];
+    state.keywordBoxes.forEach((c, i) => {
+      if (i === state.hintIndex) return;
+      chars.push(c || " ");
+    });
+    keywordInput.value = chars.join("").trimEnd();
+  };
+
+  const renderKeywordGrid = () => {
+    keywordGridEl.innerHTML = "";
+    const { counts, totals } = computePerPositionFreq();
+    const keyLen = state.keywordBoxes.length || 1;
+    state.keywordBoxes.forEach((letter, i) => {
+      const isHint = i === state.hintIndex;
+      const isCorrect = letter && letter === state.trueKeyword[i];
+      const isWrong = letter && !isCorrect;
+
+      // Build candidate key letters for this position by assuming each of the
+      // most common cipher letters at this position is plaintext E.
+      const sorted = ALPHABET.slice()
+        .filter((l) => counts[i][l] > 0)
+        .sort((a, b) => counts[i][b] - counts[i][a]);
+      const candidates = sorted.slice(0, 5).map((cipherL) => {
+        const keyL = ALPHABET[mod(cipherL.charCodeAt(0) - 65 - 4, 26)]; // E is index 4
+        return { cipherL, keyL };
+      });
+      const tryIdx = (state.tryIndex[i] || 0) % Math.max(candidates.length, 1);
+      const suggestion = candidates[tryIdx];
+      const tryBtnHTML = !isHint && suggestion
+        ? `<button class="kw-try" data-pos="${i}" title="Most common cipher letter at this position is ${suggestion.cipherL}; if that's plaintext E, the key letter is ${suggestion.keyL}. Click to fill, click again to cycle.">Try: ${suggestion.keyL}</button>`
+        : "";
+      const color = posColor(i, keyLen);
+
+      const cell = document.createElement("div");
+      cell.className = "keyword-cell";
+      cell.innerHTML = `
+        <div class="keyword-pos" style="color:${color}">${i + 1}</div>
+        <input class="keyword-input ${isHint ? "hint" : ""} ${isCorrect && !isHint ? "correct" : ""} ${isWrong ? "wrong" : ""}"
+               type="text" maxlength="1" data-pos="${i}" value="${letter}" ${isHint ? "readonly" : ""} />
+        ${tryBtnHTML}
+      `;
+      keywordGridEl.appendChild(cell);
+    });
+    keywordGridEl.querySelectorAll(".keyword-input").forEach((inp) => {
+      if (inp.readOnly) return;
+      inp.addEventListener("input", (e) => {
+        const pos = parseInt(e.target.dataset.pos, 10);
+        const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+        state.keywordBoxes[pos] = v;
+        if (v) {
+          // Auto-advance to the next editable box
+          let next = e.target.closest(".keyword-cell").nextElementSibling;
+          while (next && next.querySelector(".keyword-input").readOnly) {
+            next = next.nextElementSibling;
+          }
+          if (next) next.querySelector(".keyword-input").focus();
+        }
+        syncKeywordInput();
+        renderKeywordGrid();
+        renderKeywordHint();
+        renderVigSquare();
+        renderDecoded();
+        updateStatus();
+      });
+      inp.addEventListener("focus", (e) => e.target.select());
+    });
+
+    keywordGridEl.querySelectorAll(".kw-try").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const pos = parseInt(e.currentTarget.dataset.pos, 10);
+        const sortedAtPos = ALPHABET.slice()
+          .filter((l) => counts[pos][l] > 0)
+          .sort((a, b) => counts[pos][b] - counts[pos][a]);
+        const cands = sortedAtPos.slice(0, 5).map((cipherL) =>
+          ALPHABET[mod(cipherL.charCodeAt(0) - 65 - 4, 26)]
+        );
+        if (!cands.length) return;
+        const cur = state.tryIndex[pos] || 0;
+        state.keywordBoxes[pos] = cands[cur];
+        state.tryIndex[pos] = (cur + 1) % cands.length;
+        syncKeywordInput();
+        renderKeywordGrid();
+        renderKeywordHint();
+        renderVigSquare();
+        renderDecoded();
+        updateStatus();
+      });
+    });
+  };
+
+  const renderKeywordHint = () => {
+    const filled = state.keywordBoxes.filter((c) => c).length;
+    const total = state.trueKeyword.length;
+    const guess = state.keywordBoxes.join("");
+    if (filled === total && guess === state.trueKeyword) {
+      keywordHint.textContent = `Correct! The keyword is "${state.trueKeyword}".`;
+      keywordHint.style.color = "var(--accent)";
     } else {
-      chartEl.classList.add("mode-substitution");
-      chartEl.classList.remove("mode-caesar");
-      attachIndividualDnD();
+      keywordHint.textContent = `Keyword length: ${total}. ${filled} of ${total} boxes filled.`;
+      keywordHint.style.color = "";
     }
-  };
-
-  // ---------- Caesar: group drag (attached once, gated by mode) ----------
-  let groupDragInstalled = false;
-  const caesarDrag = { dragging: false, startX: 0, startShift: 0, slotWidth: 1 };
-  const installGroupDrag = () => {
-    if (groupDragInstalled) return;
-    groupDragInstalled = true;
-
-    chartEl.addEventListener("pointerdown", (e) => {
-      if (state.cipherType !== "caesar") return; // Vigenère uses HTML5 DnD on bars
-      if (!e.target.closest(".freq-chart")) return;
-      caesarDrag.dragging = true;
-      caesarDrag.startX = e.clientX;
-      caesarDrag.startShift = state.shift;
-      const first = chartEl.querySelector(".freq-slot");
-      caesarDrag.slotWidth = first ? first.getBoundingClientRect().width : 1;
-      chartEl.classList.add("grabbing");
-      e.preventDefault();
-    });
-
-    window.addEventListener("pointermove", (e) => {
-      if (!caesarDrag.dragging) return;
-      const dx = e.clientX - caesarDrag.startX;
-      const delta = Math.round(dx / caesarDrag.slotWidth);
-      const newShift = ((caesarDrag.startShift - delta) % 26 + 26) % 26;
-      if (newShift !== state.shift) {
-        state.shift = newShift;
-        renderChart();
-        renderDecoded();
-        updateStatus();
-      }
-    });
-
-    window.addEventListener("pointerup", () => {
-      if (caesarDrag.dragging) {
-        caesarDrag.dragging = false;
-        chartEl.classList.remove("grabbing");
-      }
-    });
-  };
-  const attachGroupDrag = () => { installGroupDrag(); };
-
-  // ---------- Vigenère: individual drag-and-drop swap ----------
-  const attachIndividualDnD = () => {
-    chartEl.querySelectorAll(".freq-bar").forEach((bar) => {
-      bar.addEventListener("dragstart", (e) => {
-        const slot = bar.closest(".freq-slot");
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", slot.dataset.slot);
-        bar.classList.add("dragging");
-      });
-      bar.addEventListener("dragend", () => {
-        bar.classList.remove("dragging");
-        chartEl.querySelectorAll(".freq-slot").forEach((s) => s.classList.remove("drop-target"));
-      });
-    });
-
-    chartEl.querySelectorAll(".freq-slot").forEach((slot) => {
-      slot.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        slot.classList.add("drop-target");
-      });
-      slot.addEventListener("dragleave", () => slot.classList.remove("drop-target"));
-      slot.addEventListener("drop", (e) => {
-        e.preventDefault();
-        slot.classList.remove("drop-target");
-        const srcSlot = e.dataTransfer.getData("text/plain");
-        const dstSlot = slot.dataset.slot;
-        if (!srcSlot || srcSlot === dstSlot) return;
-        const srcIdx = ALPHABET.indexOf(srcSlot);
-        const dstIdx = ALPHABET.indexOf(dstSlot);
-        [state.slotOrder[srcIdx], state.slotOrder[dstIdx]] =
-          [state.slotOrder[dstIdx], state.slotOrder[srcIdx]];
-        renderChart();
-        renderDecoded();
-        updateStatus();
-      });
-    });
   };
 
   const updateStatus = () => {
@@ -259,11 +439,9 @@ const computeFreq = (text) => {
 
     let decoded;
     if (state.cipherType === "caesar") {
-      decoded = caesarEncrypt(state.ciphertext, -state.shift).toUpperCase();
+      decoded = state.ciphertext.toUpperCase().replace(/[A-Z]/g, (c) => state.guesses[c] || "·");
     } else {
-      const guesses = {};
-      state.slotOrder.forEach((cipherL, i) => { if (cipherL) guesses[cipherL] = ALPHABET[i]; });
-      decoded = state.ciphertext.toUpperCase().replace(/[A-Z]/g, (c) => guesses[c] || "·");
+      decoded = vigenereDecryptPartial(state.ciphertext, state.keywordBoxes).toUpperCase();
     }
 
     let correct = 0;
@@ -272,22 +450,12 @@ const computeFreq = (text) => {
     }
     const pct = totalLetters ? ((correct / totalLetters) * 100).toFixed(0) : 0;
 
-    if (state.cipherType === "caesar") {
-      if (totalLetters && correct === totalLetters) {
-        statusEl.textContent = `Solved! All ${totalLetters} letters correct (shift = ${state.shift}).`;
-        statusEl.style.color = "var(--accent)";
-      } else {
-        statusEl.textContent = `${correct} / ${totalLetters} letters correct (${pct}%). Current guess shift = ${state.shift}.`;
-        statusEl.style.color = "";
-      }
+    if (totalLetters && correct === totalLetters) {
+      statusEl.textContent = `Solved! All ${totalLetters} letters correct.`;
+      statusEl.style.color = "var(--accent)";
     } else {
-      if (totalLetters && correct === totalLetters) {
-        statusEl.textContent = `Solved! All ${totalLetters} letters correct.`;
-        statusEl.style.color = "var(--accent)";
-      } else {
-        statusEl.textContent = `${correct} / ${totalLetters} letters correct (${pct}%).`;
-        statusEl.style.color = "";
-      }
+      statusEl.textContent = `${correct} / ${totalLetters} letters correct (${pct}%).`;
+      statusEl.style.color = "";
     }
   };
 
@@ -300,64 +468,63 @@ const computeFreq = (text) => {
       state.trueShift = 1 + Math.floor(Math.random() * 25);
       state.ciphertext = caesarEncrypt(state.plaintext, state.trueShift);
     } else {
-      state.subKey = (vigKeyEl.value || "LEMON").toUpperCase().replace(/[^A-Z]/g, "") || "LEMON";
-      state.cipherAlphabet = buildKeywordAlphabet(state.subKey);
-      state.truthCipherToPlain = {};
-      state.cipherAlphabet.forEach((c, i) => { state.truthCipherToPlain[c] = ALPHABET[i]; });
-      state.ciphertext = substitutionEncrypt(state.plaintext, state.cipherAlphabet);
+      state.trueKeyword = VIGENERE_KEYS[Math.floor(Math.random() * VIGENERE_KEYS.length)];
+      state.ciphertext = vigenereEncrypt(state.plaintext, state.trueKeyword);
+      state.keywordBoxes = Array(state.trueKeyword.length).fill("");
+      state.hintIndex = Math.floor(Math.random() * state.trueKeyword.length);
+      state.keywordBoxes[state.hintIndex] = state.trueKeyword[state.hintIndex];
+      state.tryIndex = Array(state.trueKeyword.length).fill(0);
     }
 
-    state.cipherFreq = computeFreq(state.ciphertext);
-    state.shift = 0;
-    state.slotOrder = ALPHABET.slice();
+    state.guesses = {};
+    syncKeywordInput();
+
+    caesarPane.classList.toggle("hidden", state.cipherType !== "caesar");
+    vigenerePane.classList.toggle("hidden", state.cipherType !== "vigenere");
 
     renderCiphertext();
-    renderChart();
+    renderGuessGrid();
+    renderFreqHint();
+    renderKeywordGrid();
+    renderKeywordHint();
+    renderFreqHintVig();
+    renderVigSquare();
     renderDecoded();
     updateStatus();
   };
 
   const reveal = () => {
     if (state.cipherType === "caesar") {
-      state.shift = state.trueShift;
-      renderChart();
-      renderDecoded();
-      updateStatus();
+      state.guesses = {};
+      ALPHABET.forEach((cipherL) => {
+        state.guesses[cipherL] = ALPHABET[mod(cipherL.charCodeAt(0) - 65 - state.trueShift, 26)];
+      });
+      renderGuessGrid();
     } else {
-      // Place each cipher letter into its true plaintext slot.
-      state.slotOrder = ALPHABET.map((plaintextL, i) => state.cipherAlphabet[i]);
-      renderChart();
-      renderDecoded();
-      updateStatus();
+      state.keywordBoxes = state.trueKeyword.split("");
+      syncKeywordInput();
+      renderKeywordGrid();
+      renderKeywordHint();
+      renderVigSquare();
     }
+    renderDecoded();
+    updateStatus();
   };
 
   const clearGuesses = () => {
-    state.shift = 0;
-    state.slotOrder = ALPHABET.slice();
-    renderChart();
-    renderDecoded();
-    updateStatus();
-  };
-
-  // Shift buttons: work in both modes.
-  // Caesar: rotate state.shift. Vigenère: rotate slotOrder as a group.
-  const bumpShift = (delta) => {
-    if (state.cipherType === "caesar") {
-      state.shift = ((state.shift + delta) % 26 + 26) % 26;
-    } else {
-      // Rotate slotOrder array by delta positions.
-      const n = state.slotOrder.length;
-      const k = ((-delta) % n + n) % n;
-      state.slotOrder = state.slotOrder.slice(k).concat(state.slotOrder.slice(0, k));
+    state.guesses = {};
+    if (state.cipherType === "vigenere") {
+      state.keywordBoxes = Array(state.trueKeyword.length).fill("");
+      state.keywordBoxes[state.hintIndex] = state.trueKeyword[state.hintIndex];
+      state.tryIndex = Array(state.trueKeyword.length).fill(0);
+      syncKeywordInput();
+      renderKeywordGrid();
+      renderKeywordHint();
+      renderVigSquare();
     }
-    renderChart();
+    renderGuessGrid();
     renderDecoded();
     updateStatus();
-  };
-
-  const updateCipherTypeUI = () => {
-    vigKeyWrap.classList.toggle("hidden", cipherTypeEl.value !== "substitution");
   };
 
   PUZZLES.forEach((p, i) => {
@@ -370,13 +537,23 @@ const computeFreq = (text) => {
   newBtn.addEventListener("click", newGame);
   revealBtn.addEventListener("click", reveal);
   clearBtn.addEventListener("click", clearGuesses);
-  shiftLeftBtn.addEventListener("click", () => bumpShift(-1));
-  shiftRightBtn.addEventListener("click", () => bumpShift(1));
   difficultyEl.addEventListener("change", newGame);
   puzzleEl.addEventListener("change", newGame);
-  cipherTypeEl.addEventListener("change", () => { updateCipherTypeUI(); newGame(); });
-  vigKeyEl.addEventListener("change", newGame);
+  cipherTypeEl.addEventListener("change", newGame);
+  keywordInput.addEventListener("input", (e) => {
+    const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+    let vi = 0;
+    for (let i = 0; i < state.keywordBoxes.length; i++) {
+      if (i === state.hintIndex) continue;
+      state.keywordBoxes[i] = v[vi] || "";
+      vi++;
+    }
+    renderKeywordGrid();
+    renderKeywordHint();
+    renderVigSquare();
+    renderDecoded();
+    updateStatus();
+  });
 
-  updateCipherTypeUI();
   newGame();
 })();
