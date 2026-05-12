@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learn RSA — Codes & Ciphers</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-wizard="rsa">
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Learn RSA</h1>
+    <p class="tagline">Build a math padlock, one step at a time.</p>
+    <nav>
+      <a href="index.html">History</a>
+      <a href="widget.html">Cipher Widget</a>
+      <a href="frequency.html">Frequency Game</a>
+      <a href="enigma.html">Enigma</a>
+      <a href="rsa.html" class="active">Learn RSA</a>
+      <a href="glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="intro">
+    <h2>What is RSA?</h2>
+    <p class="lede">
+      Imagine a special padlock. Anyone can snap it shut, but only <strong>you</strong> have the key to open it.
+      RSA is a way to build those padlocks out of math! Two numbers are the padlock (everyone can see them),
+      and one number is the key (only you know it). Let's build one together.
+    </p>
+  </section>
+
+  <section id="rsa-game">
+    <div class="widget">
+      <div id="rsa-summary" class="rsa-summary"></div>
+      <div id="rsa-step" class="rsa-step"></div>
+      <div id="rsa-progress" class="rsa-progress"></div>
+      <div class="rsa-controls">
+        <button id="rsa-reset" class="ghost-btn">Start Over</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="rsa.js"></script>
+<script src="wizard.js"></script>
+</body>
+</html>

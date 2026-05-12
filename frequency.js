@@ -49,6 +49,14 @@
   const vigSquareEl = $("vig-square");
   const statusEl = $("status");
 
+  const applyCaesarCascade = (cipherL, plainL) => {
+    const shift = mod(cipherL.charCodeAt(0) - plainL.charCodeAt(0), 26);
+    state.guesses = {};
+    ALPHABET.forEach((cL) => {
+      state.guesses[cL] = ALPHABET[mod(cL.charCodeAt(0) - 65 - shift, 26)];
+    });
+  };
+
   let state = {
     cipherType: "caesar",
     plaintext: "",
@@ -165,7 +173,17 @@
     const keyLen = state.cipherType === "vigenere" ? (state.keywordBoxes.length || 1) : 1;
     let ki = 0;
     let html = "";
+    let inWord = false;
+    const openWord = () => { if (!inWord) { html += `<span class="dec-word">`; inWord = true; } };
+    const closeWord = () => { if (inWord) { html += `</span>`; inWord = false; } };
     for (const c of state.ciphertext) {
+      if (/\s/.test(c)) {
+        closeWord();
+        if (c === "\n") html += "<br/>";
+        else html += `<span class="dec-space"> </span>`;
+        continue;
+      }
+      openWord();
       if (/[a-zA-Z]/.test(c)) {
         const cipherUpper = c.toUpperCase();
         const isLower = c !== cipherUpper;
@@ -190,12 +208,11 @@
         }
         html += `<span class="dec-cell" ${cellStyle}>${posLabel}<input class="dec-input" data-i="${ki}" data-cipher="${cipherUpper}" data-lower="${isLower ? 1 : 0}" ${posAttr} value="${plain}" maxlength="1" autocomplete="off" spellcheck="false" /></span>`;
         ki++;
-      } else if (c === "\n") {
-        html += "<br/>";
       } else {
         html += `<span class="dec-cell"><span class="dec-pos"></span><span class="dec-static">${escapeHtml(c)}</span></span>`;
       }
     }
+    closeWord();
     decodedEl.innerHTML = html;
     attachDecodedHandlers();
   };
@@ -221,8 +238,8 @@
         const i = parseInt(e.target.dataset.i, 10);
         const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
         if (state.cipherType === "caesar") {
-          if (v) state.guesses[cipherL] = v;
-          else delete state.guesses[cipherL];
+          if (v) applyCaesarCascade(cipherL, v);
+          else state.guesses = {};
           renderGuessGrid();
         } else {
           const pos = parseInt(e.target.dataset.pos, 10);
@@ -278,12 +295,12 @@
         const cipherL = e.target.dataset.cipher;
         const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
         if (v) {
-          state.guesses[cipherL] = v;
+          applyCaesarCascade(cipherL, v);
           // Auto-advance to next box
           const next = e.target.closest(".guess-cell").nextElementSibling;
           if (next) next.querySelector(".guess-input").focus();
         } else {
-          delete state.guesses[cipherL];
+          state.guesses = {};
         }
         renderGuessGrid();
         renderDecoded();

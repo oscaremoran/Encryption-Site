@@ -144,7 +144,7 @@
       case "caesar": {
         const n = parseInt(shiftIn.value, 10) || 0;
         result = caesar(text, n, decrypt);
-        msg = `Caesar cipher with shift ${n}. Only letters are shifted; spaces and punctuation stay the same.`;
+        msg = `The Caesar cipher works like this: You pick your message (A in our example), pick a shift (A number to shift all letters by, 3 in our example) and bump every letter in the message forwards the shift. (A shifted forwards 3 times is D.) You are using the Caesar cipher with shift ${n}. Only letters are shifted; spaces and punctuation stay the same.`;
         break;
       }
       case "rot13":
@@ -157,12 +157,12 @@
         break;
       case "vigenere":
         result = vigenere(text, keyIn.value, decrypt);
-        msg = "Vigenère uses a repeating keyword as a series of shifts.";
+        msg = "Vigenère is complex. How it works is you pick a keyword (HI), pick a message (HELLO), and then write the keyword above the message (write HIHIHIHIHI... on the top and write HELLO underneath it.) Then, shift forwards the message based on the keyword (H is the 8th letter and I is the ninth. So, we shift forwards the first message letter by 8, the second message letter by 9, the third letter by 8, and so on.) We get: OMSTV.";
         break;
       case "railfence": {
         const r = Math.max(2, parseInt(railsIn.value, 10) || 2);
         result = decrypt ? railFenceDecrypt(text, r) : railFenceEncrypt(text, r);
-        msg = `Rail Fence transposition across ${r} rails.`;
+        msg = `The Rail Fence is easy and fast. Write your message like so: if the message is HELLO, write H in a top row, E in a bottom row, L in the top row, L in the bottom row, and O in the top row. Then, take the bottom row and tack it onto the end of the top row, getting HLOEL. You're using Rail Fence transposition across ${r} rails.`;
         break;
       }
       case "morse":

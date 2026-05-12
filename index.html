@@ -16,6 +16,7 @@
       <a href="widget.html">Cipher Widget</a>
       <a href="frequency.html">Frequency Game</a>
       <a href="enigma.html">Enigma</a>
+      <a href="rsa.html">Learn RSA</a>
       <a href="glossary.html">Glossary</a>
     </nav>
   </div>
@@ -24,7 +25,7 @@
 <main>
   <section id="history">
     <h2>History of Cryptography</h2>
-    <p class="lede">As soon as people learned to write, or close to that, they started trying to keep their messages secret. As soon as they started, the others started to try to decrypt it. This is a short history of the different ciphers used throughout history.</p>
+    <p class="lede">As soon as people learned to write, or close to that, they started trying to keep their messages secret. As soon as they started, others started to try to decrypt it. This is a short history of the different ciphers used throughout history.</p>
 
     <div class="timeline">
       <article class="event">
@@ -34,7 +35,7 @@
 
       <article class="event">
         <h3>c. 500 BCE — The Scytale</h3>
-        <p>The Spartans and Greeks wrapped a thin strip of parchment around a rod of a specific diameter, then wrote their message along its length. Unwrapped, the letters looked scrambled; only a rod of the correct thickness could reveal the message. Try this one at home! You can use a toilet paper roll or a pencil./p>
+        <p>The Spartans and Greeks wrapped a thin strip of parchment around a rod of a specific diameter, then wrote their message along its length. Unwrapped, the letters looked scrambled; only a rod of the correct thickness could reveal the message. Try this one at home! You can use a toilet paper roll or a pencil. </p>
       </article>
 
       <article class="event">
@@ -44,7 +45,7 @@
 
       <article class="event">
         <h3>9th century — Al-Kindi and Frequency Analysis</h3>
-        <p>The Arab polymath Al-Kindi wrote <em>A Manuscript on Deciphering Cryptographic Messages</em>, describing frequency analysis: the insight that certain letters appear more often than others, and that this structure leaks through simple substitution. This made it possible to crack almost any Caesar cipher! Try this yourself in the Frequency Decryption game!</p>
+        <p>The Arab polymath Al-Kindi wrote <em>A Manuscript on Deciphering Cryptographic Messages</em>, describing frequency analysis: the insight that certain letters appear more often than others. For example, if you saw around 12% of the message was the letter "H", it was fairly likely that that cipher letter corresponded to the letter "E". This made it possible to crack almost any Caesar cipher! Try this yourself in the Frequency Decryption game!</p>
       </article>
 
       <article class="event">
@@ -64,24 +65,20 @@
 
       <article class="event">
         <h3>1976 — Public-Key Cryptography</h3>
-        <p>Whitfield Diffie and Martin Hellman published <em>New Directions in Cryptography</em>, proposing that two strangers could agree on a secret key over an open channel. A year later, Rivest, Shamir, and Adleman introduced RSA. The entire modern internet — HTTPS, messaging apps, signatures — rests on this idea, a very complex cipher that uses a secret key to decode messages and a public key to encode messages.</p>
+        <p>Whitfield Diffie and Martin Hellman published <em>New Directions in Cryptography</em>, proposing that two strangers could agree on a secret key over an open channel. A year later, three cryptography scientists named Rivest, Shamir, and Adleman introduced RSA. The entire modern internet rested on this idea, a very complex cipher that uses a secret key to decode messages and a public key to encode messages.</p>
       </article>
 
       <article class="event">
         <h3>2001 — AES Becomes the Standard</h3>
-        <p>After an open international competition, the Rijndael cipher by Joan Daemen and Vincent Rijmen was adopted as the Advanced Encryption Standard. It protects classified government data and nearly every secure connection you make, even stronger and faster than RSA.</p>
+        <p>After an open international competition, the Rijndael cipher by Joan Daemen and Vincent Rijmen was adopted as the Advanced Encryption Standard. It protects classified government data and nearly every secure connection you make, such as HTTPS, secure file transfer, and other things you wouldn't want just anybody to know about. It's even stronger and faster than RSA.</p>
       </article>
 
       <article class="event">
         <h3>Today — Post-Quantum Cryptography</h3>
-        <p>Large quantum computers would break RSA and elliptic-curve cryptography. Certain groups have begun standardizing new algorithms designed to resist them. The cycle of tougher ciphers and better codebreakers continues!</p>
+        <p>Large quantum computers could break RSA and elliptic-curve cryptography (An alternative to RSA that isn't quite as powerful). Certain groups have begun standardizing new algorithms designed to resist them. The cycle of tougher ciphers and better codebreakers continues!</p>
       </article>
     </div>
   </section>
 </main>
-
-<footer>
-  <p>Built as a static site for GitHub Pages. The classical ciphers here are for learning — use AES or modern libraries for real encryption.</p>
-</footer>
 </body>
 </html>
